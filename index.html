@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donuts Lovers • Mini donuts e doces em Porto Alegre</title>
+<meta name="description" content="Escolha seus mini donuts, bolos de pote e mousses artesanais em Porto Alegre. Monte seu pedido e combine os detalhes pelo WhatsApp.">
+<meta name="theme-color" content="#77d2fb">
+<link rel="icon" href="assets/logo.svg">
+<link rel="preload" as="font" href="assets/titan-one.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/menu.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="spark" viewBox="0 0 48 56"><path fill="currentColor" stroke="#211715" stroke-width="3" stroke-linejoin="round" d="M24 2Q27 25 46 28Q26 31 24 54Q21 31 2 28Q21 24 24 2Z"/></symbol>
+<symbol id="cloud" viewBox="0 0 260 100"><path fill="#fff" d="M4 82Q-6 64 25 61Q26 41 53 43Q63 18 91 27C109 -10 171 -4 178 38Q204 32 213 57Q240 56 240 71Q265 71 257 86Q218 99 95 94Q0 94 4 82"/></symbol>
+</defs></svg>
+<main>
+<div class="sky" id="inicio">
+<header class="wrap">
+<a class="brand" href="#inicio"><img src="assets/logo.svg" alt="" width="60" height="60">Donuts<br>Lovers</a>
+<nav id="links"><a href="#inicio">Início</a><a href="#cardapio">Cardápio</a><a href="#como">Como pedir</a><a href="#contato">Contato</a></nav>
+<button class="btn cart" aria-haspopup="dialog"><svg><use href="#bag"/></svg>Meu pedido <span id="count">0</span></button>
+<button id="toggle" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+</header>
+<div class="clouds" aria-hidden="true"><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg></div>
+<section class="hero wrap">
+<div class="copy">
+<h1><span>Donuts</span> <span>Lovers</span></h1>
+<p>Mini donuts, bolos de pote e mousses feitos à mão em Porto Alegre.</p>
+<a class="btn explore" href="#cardapio">Ver cardápio <svg><use href="#down"/></svg></a>
+</div>
+<div class="visual">
+<div class="float"><img src="assets/pink.webp" width="1200" height="1006" fetchpriority="high" alt="Mini donut Homer Simpsons com cobertura rosa e confeitos coloridos"></div>
+<svg class="rays" viewBox="0 0 90 72" aria-hidden="true"><path d="M8 39 13 7M30 47 53 12M43 64 81 50" stroke="#211715" stroke-width="7" stroke-linecap="round"/></svg>
+<svg class="s1"><use href="#spark"/></svg><svg class="s2"><use href="#spark"/></svg><svg class="s3"><use href="#spark"/></svg>
+<div class="note"><svg viewBox="0 0 105 60"><path d="M100 10Q84 55 12 38M31 24 10 38 26 54"/></svg>Homer Simpsons</div>
+</div>
+</section>
+<svg class="bank" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 20Q79 6 108 77Q168 53 210 106Q275 59 367 118Q426 74 491 103Q565 35 652 91Q711 63 755 97Q832 61 922 108Q991 63 1060 91Q1113 58 1180 87Q1213 27 1293 64Q1343 -10 1440 6V140H0Z"/></svg>
+</div>
+<div class="strip" aria-hidden="true"><div></div></div>
+<section id="cardapio" class="wrap block">
+<h2>Cardápio</h2>
+<div class="grid" id="cards"></div>
+<p class="info">Imagens ilustrativas. Confirme os valores e a disponibilidade pelo WhatsApp.</p>
+</section>
+<section id="como" class="block"><div class="wrap">
+<h2>Como pedir</h2>
+<div class="grid steps">
+<div><b>1</b><h3>Escolha os sabores</h3><p>Adicione seus doces favoritos e ajuste as quantidades em Meu pedido.</p></div>
+<div><b>2</b><h3>Envie pelo WhatsApp</h3><p>Revise a lista e envie a mensagem pronta com os itens da encomenda.</p></div>
+<div><b>3</b><h3>Combine a entrega</h3><p>Confirme o valor, o pagamento e o melhor horário para entrega ou retirada em Porto Alegre.</p></div>
+</div></div></section>
+</main>
+<footer id="contato"><div class="wrap"><a class="brand" href="#inicio"><img src="assets/logo.svg" alt="" width="60" height="60">Donuts<br>Lovers</a><a href="https://www.instagram.com/donutsloverss/" target="_blank" rel="noopener">@donutsloverss</a><a class="btn" href="https://wa.me/5551986040948" target="_blank" rel="noopener">Falar no WhatsApp <svg style="transform:rotate(225deg)"><use href="#down"/></svg></a></div></footer>
+<button id="floating" class="btn" hidden aria-haspopup="dialog"><svg><use href="#bag"/></svg>Meu pedido <span></span></button>
+<dialog aria-labelledby="title"><div class="top"><h3 id="title">Meu pedido</h3><button id="close" aria-label="Fechar"><svg style="transform:rotate(45deg)"><use href="#plus"/></svg></button></div>
+<div id="items"></div><p id="summary" aria-live="polite"></p>
+<a class="btn" id="send" target="_blank" rel="noopener">Pedir pelo WhatsApp</a><button id="back">Escolher mais doces</button>
+</dialog>
+</body></html>

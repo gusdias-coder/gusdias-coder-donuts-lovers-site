@@ -13,37 +13,26 @@ try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch { /* Som 
 const flavorSound = new Audio('assets/audio/swish-94707.mp3');
 flavorSound.preload = 'auto';
 flavorSound.volume = .22;
-let audioContext;
-let lastSound = -Infinity;
-function playUiSound(kind) {
-  if (!soundEnabled || performance.now() - lastSound < 140) return;
-  lastSound = performance.now();
-  if (kind === 'flavor') {
-    flavorSound.pause();
-    flavorSound.currentTime = 0;
-    flavorSound.play().catch(() => {});
-    return;
+const cartSound = new Audio('assets/audio/cart-sparkle.mp3');
+cartSound.preload = 'auto';
+cartSound.volume = .2;
+let lastFlavorSound = -Infinity;
+function stopUiSounds() {
+  for (const sound of [flavorSound, cartSound]) {
+    sound.pause();
+    sound.currentTime = 0;
   }
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    audioContext ||= new AudioContextClass();
-    if (audioContext.state === 'suspended') audioContext.resume();
-    const now = audioContext.currentTime;
-    const notes = kind === 'add' ? [[660,0,.09],[880,.08,.13]] : [[740,0,.07]];
-    for (const [frequency, delay, length] of notes) {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(frequency, now + delay);
-      gain.gain.setValueAtTime(.0001, now + delay);
-      gain.gain.exponentialRampToValueAtTime(kind === 'add' ? .045 : .018, now + delay + .012);
-      gain.gain.exponentialRampToValueAtTime(.0001, now + delay + length);
-      oscillator.connect(gain).connect(audioContext.destination);
-      oscillator.start(now + delay);
-      oscillator.stop(now + delay + length + .01);
-    }
-  } catch { /* Audio is optional and may be unavailable in the browser. */ }
+}
+function playUiSound(kind) {
+  if (!soundEnabled) return;
+  if (kind === 'flavor') {
+    if (performance.now() - lastFlavorSound < 140) return;
+    lastFlavorSound = performance.now();
+  }
+  // Restart the selected clip rather than stacking several copies.
+  stopUiSounds();
+  const sound = kind === 'add' ? cartSound : flavorSound;
+  sound.play().catch(() => {});
 }
 
 try {
@@ -56,6 +45,9 @@ try {
 } catch {
   // A sacola também funciona com armazenamento bloqueado.
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopUiSounds();
+});
 let confirmationTimer;
 const soundToggle = $('#sound-toggle');
 function updateSoundToggle() {
@@ -66,7 +58,7 @@ function updateSoundToggle() {
 updateSoundToggle();
 soundToggle.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
-  if (!soundEnabled) { flavorSound.pause(); flavorSound.currentTime = 0; }
+  if (!soundEnabled) stopUiSounds();
   try { localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off'); } catch { /* Preferência apenas nesta sessão. */ }
   updateSoundToggle();
 });

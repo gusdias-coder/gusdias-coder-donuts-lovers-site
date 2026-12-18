@@ -185,6 +185,8 @@ article button{scroll-margin-bottom:86px}
 #intro::backdrop{background:transparent}
 #intro.leaving{opacity:0}
 #intro video{object-fit:cover}
+#intro .intro-resume{top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);white-space:nowrap;background:var(--yellow)}
+#intro .intro-resume[hidden]{display:none}
 #intro button{bottom:max(5%,env(safe-area-inset-bottom));font-size:16px}
 #intro{overflow:hidden}
 #notice{

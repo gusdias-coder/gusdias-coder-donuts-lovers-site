@@ -3,6 +3,14 @@
   const film = intro.querySelector('video');
   const play = document.querySelector('#replay');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const resume = document.createElement('button');
+  resume.className = 'intro-resume';
+  resume.textContent = 'Reproduzir abertura';
+  resume.hidden = true;
+  intro.append(resume);
+  resume.onclick = () => {
+    film.play().then(() => resume.hidden = true).catch(() => resume.hidden = false);
+  };
   let timeout, run=0;
   function finish(){
     run++;
@@ -18,10 +26,21 @@
     if(film.getAttribute('src')!==src)film.src=src;
     else film.currentTime=0;
     film.muted=true;
+    film.defaultMuted=true;
+    film.playsInline=true;
+    resume.hidden=true;
     intro.classList.remove('leaving');
     intro.showModal();
-    timeout=setTimeout(finish,4500);
-    film.play().catch(()=>{if(id===run)finish()});
+    timeout=setTimeout(finish,12000);
+    film.play().catch(error=>{
+      if(id!==run)return;
+      if(error.name==='NotAllowedError'){
+        clearTimeout(timeout);
+        resume.hidden=false;
+      } else {
+        finish();
+      }
+    });
   }
   film.onplaying=()=>clearTimeout(timeout);
   film.onwaiting=()=>{
@@ -42,7 +61,7 @@
     if(e.persisted && shouldPlay()) start();
   });
   function shouldPlay(){
-    return !reduced.matches && (!location.hash || location.hash === '#inicio');
+    return !location.hash || location.hash === '#inicio';
   }
   if(shouldPlay()) start();
 

@@ -10,14 +10,14 @@ const produtos = [
   { id: 'ninho', type: 'Donut', name: 'Ninho & Nutella', price: 350, image: 'ninho.webp' },
   { id: 'pacoca', type: 'Donut', name: 'Paçoca', price: 350, image: 'pacoca.webp' },
   { id: 'brigadeiro', type: 'Donut', name: 'Brigadeiro', price: null, image: 'brigadeiro.webp' },
-  { id: 'matilda', type: 'Bolo de pote', name: 'Matilda', price: null, image: 'matilda.webp' },
-  { id: 'trufado', type: 'Bolo de pote', name: 'Ninho Trufado', price: null, image: 'trufado.webp' },
-  { id: 'amores', type: 'Bolo de pote', name: 'Dois amores', price: null, image: 'amores.webp' },
-  { id: 'bolo-oreo', type: 'Bolo de pote', name: 'Oreo com chocolate branco', price: null, image: 'bolo-oreo.webp' },
-  { id: 'bolo-nutella', type: 'Bolo de pote', name: 'Ninho & Nutella', price: null, image: 'bolo-nutella.webp' },
-  { id: 'bolo-morango', type: 'Bolo de pote', name: 'Chocolate com morango', price: null, image: 'bolo-morango.webp' },
+  { id: 'matilda', type: 'Bolo de pote', name: 'Matilda', price: 1500, image: 'matilda.webp' },
+  { id: 'trufado', type: 'Bolo de pote', name: 'Ninho Trufado', price: 1500, image: 'trufado.webp' },
+  { id: 'amores', type: 'Bolo de pote', name: 'Dois amores', price: 1500, image: 'amores.webp' },
+  { id: 'bolo-oreo', type: 'Bolo de pote', name: 'Oreo com chocolate branco', price: 1500, image: 'bolo-oreo.webp' },
+  { id: 'bolo-nutella', type: 'Bolo de pote', name: 'Ninho & Nutella', price: 1500, image: 'bolo-nutella.webp' },
+  { id: 'bolo-morango', type: 'Bolo de pote', name: 'Chocolate com morango', price: 1500, image: 'bolo-morango.webp' },
   { id: 'morango', type: 'Mousse', name: 'Morango', price: 700, image: 'morango.webp' },
   { id: 'maracuja', type: 'Mousse', name: 'Maracujá', price: 700, image: 'maracuja.webp' },
   { id: 'limao', type: 'Mousse', name: 'Limão', price: 700, image: 'limao.webp' },
-  { id: 'mousse', type: 'Mousse', name: 'Stikadinho', price: null, image: 'mousse.webp' }
+  { id: 'mousse', type: 'Mousse', name: 'Stikadinho', price: 700, image: 'mousse.webp' }
 ];

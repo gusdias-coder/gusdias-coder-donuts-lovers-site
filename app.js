@@ -48,13 +48,47 @@ for (const [type,title] of categories) {
     if (product.type === type) select.add(new Option(product.name, product.id));
   }
   const photo=card.querySelector('img');
-  select.onchange=()=>{
+  let imageRequest = 0;
+  let outgoingPhoto;
+  let buttonTimer;
+  const addButton = card.querySelector('.btn');
+  const addLabel = addButton.innerHTML;
+  select.onchange=async ()=>{
+    const request = ++imageRequest;
     const {id, image, name, price} = catalog.get(select.value);
+    card.querySelector('.price').textContent = price === null ? 'A consultar' : money(price);
+    addButton.innerHTML = addLabel;
+    addButton.classList.remove('added');
+    clearTimeout(buttonTimer);
+    const loaded = new Image();
+    loaded.src = 'assets/' + image;
+    try {
+      await loaded.decode();
+    } catch {
+      if (request === imageRequest) {
+        outgoingPhoto?.remove();
+        photo.getAnimations().forEach(animation => animation.cancel());
+        photo.removeAttribute('src');
+        photo.alt = 'Foto indisponível • ' + name;
+      }
+      return;
+    }
+    if (request !== imageRequest) return;
+    photo.getAnimations().forEach(animation => animation.cancel());
+    outgoingPhoto?.remove();
+    if (photo.hasAttribute('src') && motion.matches) {
+      outgoingPhoto = photo.cloneNode();
+      outgoingPhoto.alt = '';
+      outgoingPhoto.setAttribute('aria-hidden', 'true');
+      outgoingPhoto.classList.add('outgoing-photo');
+      photo.after(outgoingPhoto);
+      const old = outgoingPhoto;
+      old.animate([{opacity:1}, {opacity:0}], {duration:480, easing:'ease-in-out'})
+        .finished.then(() => old.remove()).catch(() => old.remove());
+    }
     photo.src = 'assets/' + image;
     photo.alt = type + ' • ' + name;
     photo.classList.toggle('pink',['pink','marge','oreo','brigadeiro'].includes(id));
-    if(motion.matches)photo.animate([{opacity:.1,transform:'translateY(12%) scale(.88)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
-    card.querySelector('.price').textContent = price === null ? 'A consultar' : money(price);
   };
   select.onchange();
   for (const offset of [-1,1]) {
@@ -75,6 +109,43 @@ for (const [type,title] of categories) {
     notice.hidden = false;
     clearTimeout(confirmationTimer);
     confirmationTimer = setTimeout(() => notice.hidden = true, 1800);
+    clearTimeout(buttonTimer);
+    addButton.classList.remove('added');
+    addButton.innerHTML = '<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Adicionado';
+    addButton.classList.add('added');
+    buttonTimer = setTimeout(() => {
+      addButton.innerHTML = addLabel;
+      addButton.classList.remove('added');
+    }, 1300);
+    if (motion.matches) {
+      document.querySelectorAll('.cart-confetti').forEach(particle => particle.remove());
+      const bounds = addButton.getBoundingClientRect();
+      for (let index = 0; index < 8; index++) {
+        const particle = document.createElement('i');
+        particle.className = 'cart-confetti';
+        particle.style.left = bounds.left + bounds.width / 2 + 'px';
+        particle.style.top = bounds.top + bounds.height / 2 + 'px';
+        particle.style.background = ['#ff438b', '#ffdb32', '#68cbff', '#9adf72'][index % 4];
+        document.body.append(particle);
+        const angle = index * Math.PI / 4;
+        particle.animate([
+          {opacity:1, transform:'translate(0,0) rotate(0deg)'},
+          {opacity:0, transform:'translate(' + Math.cos(angle) * 80 + 'px,' + (Math.sin(angle) * 65 - 15) + 'px) rotate(160deg)'}
+        ], {duration:550, easing:'cubic-bezier(.15,.65,.35,1)'})
+          .finished.then(() => particle.remove()).catch(() => particle.remove());
+      }
+      const target = $('#floating').hidden ? $('.cart') : $('#floating');
+      for (const element of [addButton, target]) {
+        element.getAnimations().forEach(animation => animation.cancel());
+        element.animate([
+          {transform:'translateY(0)'},
+          {transform:'translateY(-6px)', offset:.38},
+          {transform:'translateY(0)'}
+        ], {duration:420, easing:'cubic-bezier(.2,.8,.3,1)'});
+      }
+      notice.getAnimations().forEach(animation => animation.cancel());
+      notice.animate([{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'translateY(0)'}], {duration:240});
+    }
   };
   $('#cards').append(card);
 }

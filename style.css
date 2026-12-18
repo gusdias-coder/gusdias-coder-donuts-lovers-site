@@ -77,8 +77,11 @@ h2{font-size:clamp(47px,6vw,90px);transform:rotate(-3deg);color:var(--pink);marg
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
 article{background:white;border:var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .photo{overflow:hidden;border-bottom:var(--line)}
-.photo img{width:100%;aspect-ratio:1.4;object-fit:cover;display:block;transition:transform .6s}
-article:hover img{transform:scale(1.07) rotate(-3deg)}
+.photo img{width:100%;aspect-ratio:1.4;object-fit:cover;display:block}
+.photo .outgoing-photo{position:absolute;inset:0;pointer-events:none}
+.photo button{z-index:1}
+article .btn.added{background:#b7ef93}
+.cart-confetti{position:fixed;width:8px;height:5px;border-radius:3px;pointer-events:none;z-index:5}
 article>div+div{padding:23px;display:grid;gap:16px}
 h3{font-size:clamp(23px,2.2vw,34px)}
 select{border:2px solid;border-radius:13px;background:white;padding:10px;width:100%;min-width:0}

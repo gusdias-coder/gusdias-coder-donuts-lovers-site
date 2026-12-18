@@ -68,7 +68,7 @@ h1 span+span{color:var(--pink);margin-left:.03em}
 .confetti{display:block;border-radius:99px;width:4.7%;height:1.8%;background:var(--color);transform:rotate(var(--angle));box-shadow:inset 0 -2px 2px #0002;z-index:-1}
 .strip{overflow:hidden;background:var(--yellow);border-block:var(--line);transform:skewY(-1.4deg);margin-top:-1.8vw}
 .strip>div,.strip span{display:flex;align-items:center;width:max-content}
-.strip>div{animation:scroll 30s linear infinite}
+.strip>div{animation:scroll 60s linear infinite}
 .strip span{font:clamp(20px,2vw,31px) Titan;text-transform:uppercase;padding:17px 0;gap:36px;margin-right:36px}
 .strip svg{width:32px;height:38px;color:var(--pink)}
 @keyframes scroll{to{transform:translateX(-50%)}}

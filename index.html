@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#77d2fb">
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" as="font" href="assets/titan-one.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script defer src="assets/menu.js"></script><script defer src="app.js"></script>
-<script defer src="cinema/player.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="assets/menu.js?v=4"></script><script defer src="app.js?v=4"></script>
+<script defer src="cinema/player.js?v=4"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -75,6 +75,7 @@
     <div class="footer-bottom"><span>© Donuts Lovers · Feito para adoçar seus momentos</span><a href="#inicio">Voltar ao início ↑</a></div>
   </div>
 </footer>
+<div id="notice" role="status" hidden></div>
 <button id="floating" class="btn" hidden aria-haspopup="dialog"><svg><use href="#bag"/></svg>Meu pedido <span></span></button>
 <dialog aria-labelledby="title"><div class="top"><h3 id="title">Meu pedido</h3><button id="close" aria-label="Fechar"><svg style="transform:rotate(45deg)"><use href="#plus"/></svg></button></div>
 <div id="items"></div><p id="summary" aria-live="polite"></p>

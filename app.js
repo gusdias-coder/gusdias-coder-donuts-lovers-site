@@ -4,11 +4,20 @@ const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const money = cents => (cents / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const cart = new Map();
 const dialog = $('dialog[aria-labelledby]');
-const categories = [
-  ['Donut','Mini donuts','donut','Mini donut de chocolate com Stikadinho'],
-  ['Bolo de pote','Bolos de pote','granulado','Bolo de pote com granulado de chocolate'],
-  ['Mousse','Mousses','mousse','Mousse rosa com cobertura de chocolate']
-];
+const categories = [['Donut','Mini donuts'], ['Bolo de pote','Bolos de pote'], ['Mousse','Mousses']];
+const catalog = new Map(produtos.map(product => [product.id, product]));
+const storageKey = 'donuts-lovers.cart.v1';
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+  for (const [id, quantity] of Object.entries(saved)) {
+    if (catalog.has(id) && Number.isSafeInteger(quantity) && quantity > 0) {
+      cart.set(id, quantity);
+    }
+  }
+} catch {
+  // A sacola também funciona com armazenamento bloqueado.
+}
+let confirmationTimer;
 
 for (const [x,y,angle,c] of [[4,30,22,0],[28,2,64,1],[91,76,32,2],[98,38,112,0],[21,96,50,3],[48,98,133,0],[2,66,59,2],[99,16,-26,1],[48,-5,-41,3]]) {
   const sprinkle = document.createElement('i');
@@ -31,21 +40,21 @@ function menu(open){
 document.addEventListener('click',e=>menu(!!e.target.closest('#toggle') && !$('#links').classList.contains('open')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape') menu(false)});
 
-const productImages=['pink','marge','mms','oreo','churros','meio','donut','kinder','ninho','pacoca','brigadeiro','matilda','trufado','amores','bolo-oreo','bolo-nutella','bolo-morango','morango','maracuja','limao','mousse'];
-for (const [type,title,img,alt] of categories) {
+for (const [type,title] of categories) {
   const card = document.createElement('article');
-  card.innerHTML = '<div class="photo"><img loading="lazy" src="assets/'+img+'.webp" alt="'+alt+'"></div><div><h3>'+title+'</h3><select aria-label="Sabor de '+type+'"></select><div class="row"><span aria-live="polite" class="price"></span><button class="btn"><svg><use href="#plus"/></svg>Adicionar</button></div></div>';
+  card.innerHTML = '<div class="photo"><img loading="lazy" alt=""></div><div><h3>'+title+'</h3><select aria-label="Sabor de '+type+'"></select><div class="row"><span aria-live="polite" class="price"></span><button class="btn"><svg><use href="#plus"/></svg>Adicionar</button></div></div>';
   const select = card.querySelector('select');
-  produtos.forEach(([cat,name],i)=>{if(cat===type)select.add(new Option(name,i))});
+  for (const product of produtos) {
+    if (product.type === type) select.add(new Option(product.name, product.id));
+  }
   const photo=card.querySelector('img');
   select.onchange=()=>{
-    const asset=productImages[select.value];
-    photo.src='assets/'+asset+'.webp';
-    photo.alt=type+' • '+produtos[select.value][1];
-    photo.classList.toggle('pink',['pink','marge','oreo','brigadeiro'].includes(asset));
+    const {id, image, name, price} = catalog.get(select.value);
+    photo.src = 'assets/' + image;
+    photo.alt = type + ' • ' + name;
+    photo.classList.toggle('pink',['pink','marge','oreo','brigadeiro'].includes(id));
     if(motion.matches)photo.animate([{opacity:.1,transform:'translateY(12%) scale(.88)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
-    const price=produtos[select.value][2];
-    card.querySelector('.price').textContent=price ? money(price) : type==='Bolo de pote' ? 'R$ 10 ou R$ 15' : 'A consultar';
+    card.querySelector('.price').textContent = price === null ? 'A consultar' : money(price);
   };
   select.onchange();
   for (const offset of [-1,1]) {
@@ -61,7 +70,11 @@ for (const [type,title,img,alt] of categories) {
   }
   card.querySelector('.btn').onclick=()=>{
     change(select.value,1);
-    openCart();
+    const notice = $('#notice');
+    notice.textContent = catalog.get(select.value).name + ' na sacola × ' + cart.get(select.value);
+    notice.hidden = false;
+    clearTimeout(confirmationTimer);
+    confirmationTimer = setTimeout(() => notice.hidden = true, 1800);
   };
   $('#cards').append(card);
 }
@@ -69,6 +82,11 @@ function change(id,delta){
   const qty=(cart.get(id)||0)+delta;
   if(qty>0) cart.set(id,qty);
   else cart.delete(id);
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(cart)));
+  } catch {
+    // Navegação privada pode impedir a gravação.
+  }
   render();
 }
 function render(){
@@ -76,7 +94,7 @@ function render(){
   let quantity=0,total=0,pending=false;
   $('#items').replaceChildren();
   for (const [id,qty] of cart) {
-    const [type,name,price]=produtos[id];
+    const {type,name,price} = catalog.get(id);
     const label=type+' • '+name;
     quantity+=qty;
     if(price) total+=price*qty;
@@ -99,16 +117,25 @@ function render(){
   $('#count').textContent=quantity;
   $('#floating span').textContent='('+quantity+')';
   syncCart();
-  $('#summary').textContent=!quantity?'Sua sacola está vazia.':pending?'Valor dos itens a confirmar pelo WhatsApp.':'Subtotal dos doces • '+money(total);
+  const summary = [];
+  if (!quantity) summary.push('Sua sacola está vazia.');
+  if (total) summary.push('Subtotal dos doces com preço definido • ' + money(total));
+  if (pending) summary.push('Confirme os valores a consultar pelo WhatsApp.');
+  $('#summary').textContent = summary.join(' ');
   $('#send').hidden=!quantity;
   $('#send').href='https://wa.me/5551986040948?text='+encodeURIComponent('Olá, Donuts Lovers! Gostaria de encomendar:\n\n'+lines.join('\n')+'\n\nPodem confirmar a disponibilidade e o valor com entrega ou retirada?');
 }
-function openCart(){render();dialog.showModal()}
-function syncCart(){
-  $('#floating').hidden=!cart.size || $('header').getBoundingClientRect().bottom>0 || $('footer').getBoundingClientRect().top<innerHeight;
+function openCart(){
+  $('#notice').hidden = true;
+  render();
+  dialog.showModal();
 }
-new IntersectionObserver(syncCart).observe($('header'));
-new IntersectionObserver(syncCart).observe($('footer'));
+function syncCart(){
+  $('#floating').hidden = !cart.size || $('.cart').getBoundingClientRect().bottom > 0;
+  document.body.classList.toggle('has-order', cart.size > 0);
+}
+new IntersectionObserver(syncCart).observe($('.cart'));
+render();
 $('#floating').onclick=$('.cart').onclick=openCart;
 $('#close').onclick=()=>dialog.close();
 $('#back').onclick=()=>{dialog.close();location.hash='cardapio';$('#cardapio').scrollIntoView()};

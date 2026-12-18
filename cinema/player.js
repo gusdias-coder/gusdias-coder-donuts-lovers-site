@@ -13,7 +13,7 @@
   function start(){
     if(intro.open)return;
     const id=++run;
-    const src='assets/entrada'+(innerHeight>innerWidth?'-mobile':'')+'-v3.mp4';
+    const src='assets/entrada'+(innerHeight>innerWidth?'-mobile':'')+'-v4.mp4';
     film.poster=src.replace('.mp4','.webp');
     if(film.getAttribute('src')!==src)film.src=src;
     else film.currentTime=0;
@@ -39,9 +39,12 @@
   intro.oncancel=finish;
   window.addEventListener('pagehide',finish);
   window.addEventListener('pageshow',e=>{
-    if(e.persisted&&!reduced.matches)start();
+    if(e.persisted && shouldPlay()) start();
   });
-  if(!reduced.matches)start();
+  function shouldPlay(){
+    return !reduced.matches && (!location.hash || location.hash === '#inicio');
+  }
+  if(shouldPlay()) start();
 
   const hero=document.querySelector('.visual');
   const stage=hero.querySelector('canvas');
@@ -109,7 +112,7 @@
         model.camera.position.z=5.96;
         model.flavor(index);
       }catch{
-        spin.textContent='Ver vídeo 3D';
+        spin.textContent='Ver abertura';
         spin.onclick=start;
         start();return;
       }finally{spin.disabled=false}

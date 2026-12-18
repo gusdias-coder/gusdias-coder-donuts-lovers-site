@@ -10,6 +10,7 @@
 <link rel="preload" as="font" href="assets/titan-one.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="assets/menu.js"></script><script defer src="app.js"></script>
+<script defer src="cinema/player.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -33,13 +34,15 @@
 <div class="copy">
 <h1><span>Donuts</span> <span>Lovers</span></h1>
 <p>Mini donuts, bolos de pote e mousses feitos à mão em Porto Alegre.</p>
-<a class="btn explore" href="#cardapio">Ver cardápio <svg><use href="#down"/></svg></a>
+<div class="heroActions"><a class="btn explore" href="#cardapio">Ver cardápio <svg><use href="#down"/></svg></a><button id="replay"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 7v10l7-5Z"/></svg>Ver abertura</button></div>
 </div>
 <div class="visual">
+<canvas hidden tabindex="0" aria-label="Donut em 3D. Arraste ou use as setas para girar."></canvas>
 <div class="float"><img src="assets/pink.webp" width="1200" height="1006" fetchpriority="high" alt="Mini donut Homer Simpsons com cobertura rosa e confeitos coloridos"></div>
 <svg class="rays" viewBox="0 0 90 72" aria-hidden="true"><path d="M8 39 13 7M30 47 53 12M43 64 81 50" stroke="#211715" stroke-width="7" stroke-linecap="round"/></svg>
 <svg class="s1"><use href="#spark"/></svg><svg class="s2"><use href="#spark"/></svg><svg class="s3"><use href="#spark"/></svg>
-<div class="note"><svg viewBox="0 0 105 60"><path d="M100 10Q84 55 12 38M31 24 10 38 26 54"/></svg>Homer Simpsons</div>
+<div class="note"><svg viewBox="0 0 105 60"><path d="M100 10Q84 55 12 38M31 24 10 38 26 54"/></svg><span aria-live="polite">Homer Simpsons</span></div>
+<div id="flavors"><button id="spin">Girar em 3D</button></div>
 </div>
 </section>
 <svg class="bank" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 20Q79 6 108 77Q168 53 210 106Q275 59 367 118Q426 74 491 103Q565 35 652 91Q711 63 755 97Q832 61 922 108Q991 63 1060 91Q1113 58 1180 87Q1213 27 1293 64Q1343 -10 1440 6V140H0Z"/></svg>
@@ -64,4 +67,5 @@
 <div id="items"></div><p id="summary" aria-live="polite"></p>
 <a class="btn" id="send" target="_blank" rel="noopener">Pedir pelo WhatsApp</a><button id="back">Escolher mais doces</button>
 </dialog>
+<dialog id="intro" aria-label="Abertura Donuts Lovers"><video playsinline muted preload="none"></video><button>Pular abertura <svg><use href="#down"/></svg></button></dialog>
 </body></html>

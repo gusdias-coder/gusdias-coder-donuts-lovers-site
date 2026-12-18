@@ -3,7 +3,7 @@ const visual = $('.visual');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const money = cents => (cents / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const cart = new Map();
-const dialog = $('dialog');
+const dialog = $('dialog[aria-labelledby]');
 const categories = [
   ['Donut','Mini donuts','donut','Mini donut de chocolate com Stikadinho'],
   ['Bolo de pote','Bolos de pote','granulado','Bolo de pote com granulado de chocolate'],
@@ -31,32 +31,35 @@ function menu(open){
 document.addEventListener('click',e=>menu(!!e.target.closest('#toggle') && !$('#links').classList.contains('open')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape') menu(false)});
 
+const productImages=['pink','marge','mms','oreo','churros','meio','donut','kinder','ninho','pacoca','brigadeiro','matilda','trufado','amores','bolo-oreo','bolo-nutella','bolo-morango','morango','maracuja','limao','mousse'];
 for (const [type,title,img,alt] of categories) {
   const card = document.createElement('article');
   card.innerHTML = '<div class="photo"><img loading="lazy" src="assets/'+img+'.webp" alt="'+alt+'"></div><div><h3>'+title+'</h3><select aria-label="Sabor de '+type+'"></select><div class="row"><span aria-live="polite" class="price"></span><button class="btn"><svg><use href="#plus"/></svg>Adicionar</button></div></div>';
   const select = card.querySelector('select');
   produtos.forEach(([cat,name],i)=>{if(cat===type)select.add(new Option(name,i))});
-  if (type==='Mousse') select.selectedIndex=3;
+  const photo=card.querySelector('img');
   select.onchange=()=>{
-    const name=produtos[select.value][1];
-    const photo=card.querySelector('img');
-    let asset=img, description=alt;
-    if (type==='Donut' && name!=='Stikadinho') {
-      asset=name==='Homer Simpsons'?'pink':'grade';
-      description=asset==='pink'?'Donut rosa com confeitos':'Seleção de mini donuts';
-    }
-    if (type==='Bolo de pote' && name!=='Matilda') {
-      asset='bolo';
-      description='Exemplo de bolo de pote em camadas';
-    }
+    const asset=productImages[select.value];
     photo.src='assets/'+asset+'.webp';
-    photo.alt=description;
-    photo.classList.toggle('pink',asset==='pink');
+    photo.alt=type+' • '+produtos[select.value][1];
+    photo.classList.toggle('pink',['pink','marge','oreo','brigadeiro'].includes(asset));
+    if(motion.matches)photo.animate([{opacity:.1,transform:'translateY(12%) scale(.88)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
     const price=produtos[select.value][2];
     card.querySelector('.price').textContent=price ? money(price) : type==='Bolo de pote' ? 'R$ 10 ou R$ 15' : 'A consultar';
   };
   select.onchange();
-  card.querySelector('button').onclick=()=>{
+  for (const offset of [-1,1]) {
+    const arrow=document.createElement('button');
+    arrow.className=offset===1?'next':'prev';
+    arrow.innerHTML='<svg><use href="#down"/></svg>';
+    arrow.setAttribute('aria-label',title+(offset===1?' próximo sabor':' sabor anterior'));
+    arrow.onclick=()=>{
+      select.selectedIndex=(select.selectedIndex+offset+select.length)%select.length;
+      select.onchange();
+    };
+    card.querySelector('.photo').append(arrow);
+  }
+  card.querySelector('.btn').onclick=()=>{
     change(select.value,1);
     openCart();
   };

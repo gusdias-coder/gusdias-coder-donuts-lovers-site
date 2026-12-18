@@ -47,10 +47,24 @@ h1 span+span{color:var(--pink);margin-left:.03em}
 @keyframes twinkle{50%{transform:scale(.77) rotate(12deg)}}
 .note{font:clamp(20px,2vw,30px) Kalam;right:-3%;bottom:0;transform:rotate(-9deg)}
 .note svg{width:44%;height:auto;position:absolute;top:8%;left:-48%;stroke-width:3.8}
-.clouds svg{z-index:-1;width:20%;height:auto;aspect-ratio:2.6;animation:drift 12s ease-in-out infinite alternate}
-.clouds svg:first-child{left:-10%;top:23%}.clouds svg:nth-child(2){top:15%;left:43%;width:14%}.clouds svg:nth-child(3){top:27%;right:-10%;width:24%}.clouds svg:last-child{bottom:17%;left:39%;width:13%}
-@keyframes drift{to{transform:translateX(16%)}}
-.bank{width:100%;height:15%;bottom:-1px;z-index:-1}
+/* Wind moves every cloud in the same direction. Reset only beyond the viewport. */
+.clouds svg{
+  z-index:-1;left:0;top:var(--level);width:var(--size);height:auto;aspect-ratio:2.6;
+  pointer-events:none;transform:translateX(calc(var(--phase)*100vw - (1 - var(--phase))*100%));
+  animation:wind var(--period) linear calc(-1 * var(--phase) * var(--period)) infinite;
+}
+.clouds svg:nth-child(1){--level:22%;--size:20%;--period:48s;--phase:.08}
+.clouds svg:nth-child(2){--level:14%;--size:14%;--period:76s;--phase:.50;opacity:.87}
+.clouds svg:nth-child(3){--level:28%;--size:24%;--period:42s;--phase:.89}
+.clouds svg:nth-child(4){--level:72%;--size:14%;--period:71s;--phase:.46;opacity:.84}
+.clouds svg:nth-child(5){--level:54%;--size:10%;--period:94s;--phase:.71;opacity:.56}
+.clouds svg:nth-child(6){--level:80%;--size:18%;--period:57s;--phase:.15;opacity:.93}
+@keyframes wind{
+  from{transform:translate3d(-100%,0,0)}
+  to{transform:translate3d(100vw,0,0)}
+}
+.bank{width:200%;left:0;height:15%;bottom:-1px;z-index:-1;animation:horizon 85s linear infinite}
+@keyframes horizon{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .confetti{display:block;border-radius:99px;width:4.7%;height:1.8%;background:var(--color);transform:rotate(var(--angle));box-shadow:inset 0 -2px 2px #0002;z-index:-1}
 .strip{overflow:hidden;background:var(--yellow);border-block:var(--line);transform:skewY(-1.4deg);margin-top:-1.8vw}
 .strip>div,.strip span{display:flex;align-items:center;width:max-content}
@@ -100,7 +114,12 @@ nav.open{display:flex;flex-direction:column}
 .copy p{font-size:clamp(17px,4.5vw,21px);margin:0 auto 20px;max-width:18em}
 .explore{margin:auto;font-size:17px;padding:12px 20px;gap:14px}
 .visual{width:min(78vw,430px)}.note{bottom:-10%;font-size:19px}.s2{right:-8%}
-.clouds svg:first-child{width:35%;left:-18%;top:24%}.clouds svg:nth-child(2){width:31%;left:79%;top:11%}.clouds svg:nth-child(3){width:39%;right:-22%;top:54%}.clouds svg:last-child{left:-12%;width:36%;bottom:23%}
+.clouds svg:nth-child(1){--level:24%;--size:35%;--period:35s;--phase:.13}
+.clouds svg:nth-child(2){--level:11%;--size:31%;--period:49s;--phase:.84}
+.clouds svg:nth-child(3){--level:54%;--size:39%;--period:31s;--phase:.88}
+.clouds svg:nth-child(4){--level:68%;--size:36%;--period:38s;--phase:.17}
+.clouds svg:nth-child(5){--level:47%;--size:17%;--period:67s;--phase:.35}
+.clouds svg:nth-child(6){--level:80%;--size:22%;--period:58s;--phase:.72}
 .bank{height:9%}.strip span{padding:10px 0;margin-right:20px;gap:20px;font-size:19px}.strip svg{width:24px;height:29px}
 .grid{grid-template-columns:1fr;max-width:440px;margin:auto;gap:32px}
 .block{padding-block:68px}h2{margin-bottom:44px;font-size:min(11vw,65px)}h3{font-size:27px}
@@ -157,4 +176,16 @@ article button{scroll-margin-bottom:86px}
 #flavors{top:127%;gap:5px}.swatch{width:38px;height:38px}
 .heroActions{gap:10px}.explore{font-size:15px;padding:11px}
 #replay{font-size:14px}
+}
+/* Keep the lettering within the safe area on very narrow screens. */
+#intro{background:linear-gradient(#44adfa,#7bd6ff 60%,#d0f5ff);transition:opacity .3s ease}
+#intro::backdrop{background:transparent}
+#intro.leaving{opacity:0}
+#intro video{object-fit:cover}
+#intro button{bottom:max(5%,env(safe-area-inset-bottom));font-size:16px}
+@media (max-aspect-ratio: 9/20),(min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4),(min-aspect-ratio: 23/10){
+  #intro video{object-fit:contain}
+}
+@media (prefers-reduced-motion:no-preference){
+  body:has(#intro[open]) :is(.float,.clouds svg,.bank,.s1,.s2,.s3,.strip>div){animation-play-state:paused}
 }

@@ -3,29 +3,45 @@
   const film = intro.querySelector('video');
   const play = document.querySelector('#replay');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let timeout;
+  let timeout, run=0;
   function finish(){
+    run++;
     clearTimeout(timeout);
     film.pause();
-    if (intro.open) intro.close();
+    if(intro.open) intro.close();
   }
   function start(){
-    if (intro.open) return;
-    film.src='assets/entrada'+(innerHeight>innerWidth?'-mobile':'')+'.mp4';
+    if(intro.open)return;
+    const id=++run;
+    const src='assets/entrada'+(innerHeight>innerWidth?'-mobile':'')+'-v3.mp4';
+    film.poster=src.replace('.mp4','.webp');
+    if(film.getAttribute('src')!==src)film.src=src;
+    else film.currentTime=0;
     film.muted=true;
+    intro.classList.remove('leaving');
     intro.showModal();
-    timeout=setTimeout(finish,6500);
-    film.play().catch(finish);
+    timeout=setTimeout(finish,4500);
+    film.play().catch(()=>{if(id===run)finish()});
   }
+  film.onplaying=()=>clearTimeout(timeout);
+  film.onwaiting=()=>{
+    clearTimeout(timeout);
+    if(intro.open)timeout=setTimeout(finish,4500);
+  };
+  film.onended=()=>{
+    if(!intro.open||reduced.matches)return finish();
+    intro.classList.add('leaving');
+    clearTimeout(timeout);
+    timeout=setTimeout(finish,320);
+  };
   play.onclick=start;
-  film.onended=film.onerror=intro.querySelector('button').onclick=finish;
+  film.onerror=intro.querySelector('button').onclick=finish;
   intro.oncancel=finish;
-  let first=!location.hash && !reduced.matches && !navigator.connection?.saveData;
-  try {
-    if (sessionStorage.getItem('lovers-entry')) first=false;
-    if (first) sessionStorage.setItem('lovers-entry','1');
-  }catch{}
-  if(first)start();
+  window.addEventListener('pagehide',finish);
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&!reduced.matches)start();
+  });
+  if(!reduced.matches)start();
 
   const hero=document.querySelector('.visual');
   const stage=hero.querySelector('canvas');
@@ -34,7 +50,7 @@
   const names=['Homer Simpsons','Marge Simpsons','Oreo','Brigadeiro'];
   const images=['pink','marge','oreo','brigadeiro'];
   let index=0, model, active=false, dragging=false, last, turn=0, visible=true;
-  let timer;
+  let timer, previous=0;
   const choose=next=>{
     index=next;
     photo.src='assets/'+images[index]+'.webp';
@@ -54,16 +70,29 @@
     controls.insertBefore(button,spin);
   });
   function paint(){
-    model.pastry.rotation.set(-.63+.16*Math.sin(turn),turn,.28);
+    model.pastry.rotation.set(-.74+.14*Math.sin(turn),turn,.32);
     model.draw();
+  }
+  // Time-based rotation remains steady on high-refresh displays.
+  function tick(now){
+    const elapsed=now-previous;
+    if(elapsed>=15){
+      turn+=Math.min(elapsed,50)*.00052;
+      previous=now;
+      paint();
+    }
+    timer=requestAnimationFrame(tick);
   }
   function animate(){
     cancelAnimationFrame(timer);
-    if(!visible||!active||dragging||reduced.matches)return;
-    turn+=.009;
-    paint();
-    timer=requestAnimationFrame(animate);
+    if(!visible||!active||dragging||reduced.matches||intro.open||document.hidden)return;
+    previous=performance.now();
+    timer=requestAnimationFrame(tick);
   }
+  reduced.addEventListener('change',animate);
+  document.addEventListener('visibilitychange',animate);
+  intro.addEventListener('close',animate);
+  film.addEventListener('play',animate);
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;animate()}).observe(hero);
   const load=src=>new Promise((resolve,reject)=>{
     const tag=document.createElement('script');
@@ -74,10 +103,10 @@
       spin.disabled=true;
       try{
         await load('assets/three.min.js');
-        await load('cinema/model.js');
-        const size=Math.min(840,Math.ceil(hero.clientWidth*1.4));
+        await load('cinema/model.js?v=3');
+        const size=Math.min(1080,Math.ceil(hero.clientWidth*Math.min(devicePixelRatio*1.25,2)));
         model=bakery(stage,size,Math.round(size*5/6));
-        model.camera.position.z=6.15;
+        model.camera.position.z=5.96;
         model.flavor(index);
       }catch{
         spin.textContent='Ver vídeo 3D';
@@ -93,7 +122,7 @@
   };
   stage.onpointerdown=e=>{
     stage.setPointerCapture(e.pointerId);
-    dragging=true;last=e.clientX;
+    dragging=true;last=e.clientX;animate();
   };
   stage.onpointermove=e=>{
     if(!dragging)return;

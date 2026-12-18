@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#77d2fb">
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" as="font" href="assets/titan-one.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script defer src="assets/menu.js"></script><script defer src="app.js"></script>
-<script defer src="cinema/player.js"></script>
+<script defer src="cinema/player.js?v=3"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -29,7 +29,7 @@
 <button class="btn cart" aria-haspopup="dialog"><svg><use href="#bag"/></svg>Meu pedido <span id="count">0</span></button>
 <button id="toggle" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
 </header>
-<div class="clouds" aria-hidden="true"><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg></div>
+<div class="clouds" aria-hidden="true"><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg></div>
 <section class="hero wrap">
 <div class="copy">
 <h1><span>Donuts</span> <span>Lovers</span></h1>
@@ -45,7 +45,7 @@
 <div id="flavors"><button id="spin">Girar em 3D</button></div>
 </div>
 </section>
-<svg class="bank" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 20Q79 6 108 77Q168 53 210 106Q275 59 367 118Q426 74 491 103Q565 35 652 91Q711 63 755 97Q832 61 922 108Q991 63 1060 91Q1113 58 1180 87Q1213 27 1293 64Q1343 -10 1440 6V140H0Z"/></svg>
+<svg class="bank" viewBox="0 0 2880 140" preserveAspectRatio="none" aria-hidden="true"><path id="horizon" fill="#fff" d="M0 20Q79 6 108 77Q168 53 210 106Q275 59 367 118Q426 74 491 103Q565 35 652 91Q711 63 755 97Q832 61 922 108Q991 63 1060 91Q1113 58 1180 87Q1213 27 1293 64Q1343 34 1440 20V140H0Z"/><use href="#horizon" x="1440"/></svg>
 </div>
 <div class="strip" aria-hidden="true"><div></div></div>
 <section id="cardapio" class="wrap block">

@@ -18,9 +18,9 @@ Em Settings → Pages no GitHub, selecione Deploy from a branch, a branch main e
 
 As imagens de produtos são recriações ilustrativas geradas por IA. O símbolo de donut em SVG foi desenhado para esta versão. As licenças das fontes Titan One, Nunito e Kalam estão em assets.
 
-## Prévia 2 · vídeo e interação em 3D
+## Prévia 3 · vídeo e interação em 3D
 
-A abertura dura 3,9 segundos e toca sem áudio uma vez por sessão, salvo quando há preferência por movimento reduzido ou economia de dados. O botão Ver abertura repete o filme. Girar em 3D carrega o Three.js local sob demanda, com o vídeo como alternativa caso WebGL esteja indisponível. As quatro versões do modelo representam as cores e coberturas de forma estilizada.
+A abertura dura 5,8 segundos e toca sem áudio a cada entrada e recarga, salvo quando há preferência por movimento reduzido ou bloqueio do navegador. O botão Ver abertura repete o filme. Girar em 3D carrega o Three.js local sob demanda, com o vídeo como alternativa caso WebGL esteja indisponível. As quatro versões do modelo representam as cores e coberturas de forma estilizada.
 
 As imagens de cada sabor são ilustrações geradas por IA. A ordem de productImages em app.js acompanha assets/menu.js. Frutas, confeitos, formatos e camadas devem ser comparados com os produtos reais.
 
@@ -30,6 +30,6 @@ As imagens de cada sabor são ilustrações geradas por IA. A ordem de productIm
 2. Na pasta do site, execute `python -m http.server 3000 --bind 127.0.0.1`. Abra http://localhost:3000/ para testar.
 3. Edite cinema/model.js para mudar massa, coberturas ou confeitos. Em cinema/movie.js ajuste a câmera, as cores e o letreiro. Para uma abertura com cobertura azul, use `flavor(1)` depois de `flavor(0)` em cinema/model.js.
 4. Em outro terminal na mesma pasta, rode `python cinema/render.py --sample` para conferir quadros na pasta superior. Depois use `python cinema/render.py` para exportar os dois MP4 de 30 quadros por segundo em assets. Esse comando substitui as versões anteriores.
-5. Para alterar o tempo, ajuste a quantidade de quadros em render.py, os tempos em movie.js e o limite de reprodução em player.js.
+5. Para alterar o tempo, ajuste a quantidade de quadros em render.py, os tempos em movie.js.
 
 O site usa arquivos prontos. Quem visita a página dispensa Python, Chromium de desenvolvimento e FFmpeg.

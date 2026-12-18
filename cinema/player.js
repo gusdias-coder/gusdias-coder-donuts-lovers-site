@@ -63,6 +63,7 @@
   function shouldPlay(){
     return !location.hash || location.hash === '#inicio';
   }
+  document.querySelector('.clouds')?.classList.add('clouds-active');
   if(shouldPlay()) start();
 
   const hero=document.querySelector('.visual');
@@ -113,7 +114,11 @@
   }
   reduced.addEventListener('change',animate);
   document.addEventListener('visibilitychange',animate);
-  intro.addEventListener('close',animate);
+  intro.addEventListener('close',()=>{
+    // Resume the hero's ambient cloud drift as soon as the opening film closes.
+    document.querySelector('.clouds')?.classList.add('clouds-active');
+    animate();
+  });
   film.addEventListener('play',animate);
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;animate()}).observe(hero);
   const load=src=>new Promise((resolve,reject)=>{

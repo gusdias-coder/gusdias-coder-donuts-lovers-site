@@ -199,7 +199,7 @@ article button{scroll-margin-bottom:86px}
 .has-order{scroll-padding-bottom:90px}
 #floating[hidden],#notice[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){
-  body:has(#intro[open]) :is(.float,.clouds svg,.bank,.s1,.s2,.s3,.strip>div){animation-play-state:paused}
+  body:has(#intro[open]) :is(.float,.bank,.s1,.s2,.s3,.strip>div){animation-play-state:paused}
 }
 /* Rodapé */
 footer.footer{background:#80d4fa;padding:0;border-top:var(--line);overflow:hidden}

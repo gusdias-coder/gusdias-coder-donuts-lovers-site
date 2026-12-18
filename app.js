@@ -7,6 +7,34 @@ const dialog = $('dialog[aria-labelledby]');
 const categories = [['Donut','Mini donuts'], ['Bolo de pote','Bolos de pote'], ['Mousse','Mousses']];
 const catalog = new Map(produtos.map(product => [product.id, product]));
 const storageKey = 'donuts-lovers.cart.v1';
+const soundKey = 'donuts-lovers.sound.v1';
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch { /* Som temporário nesta sessão. */ }
+let audioContext;
+function playUiSound(kind) {
+  if (!soundEnabled) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    audioContext ||= new AudioContextClass();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    const now = audioContext.currentTime;
+    const notes = kind === 'add' ? [[660,0,.09],[880,.08,.13]] : [[740,0,.07]];
+    for (const [frequency, delay, length] of notes) {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, now + delay);
+      gain.gain.setValueAtTime(.0001, now + delay);
+      gain.gain.exponentialRampToValueAtTime(kind === 'add' ? .07 : .035, now + delay + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + delay + length);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now + delay);
+      oscillator.stop(now + delay + length + .01);
+    }
+  } catch { /* Audio is optional and may be unavailable in the browser. */ }
+}
+
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
   for (const [id, quantity] of Object.entries(saved)) {
@@ -18,6 +46,18 @@ try {
   // A sacola também funciona com armazenamento bloqueado.
 }
 let confirmationTimer;
+const soundToggle = $('#sound-toggle');
+function updateSoundToggle() {
+  soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+  soundToggle.setAttribute('aria-label', soundEnabled ? 'Desativar efeitos sonoros' : 'Ativar efeitos sonoros');
+  soundToggle.querySelector('span').textContent = soundEnabled ? 'Som ligado' : 'Som desligado';
+}
+updateSoundToggle();
+soundToggle.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off'); } catch { /* Preferência apenas nesta sessão. */ }
+  updateSoundToggle();
+});
 
 for (const [x,y,angle,c] of [[4,30,22,0],[28,2,64,1],[91,76,32,2],[98,38,112,0],[21,96,50,3],[48,98,133,0],[2,66,59,2],[99,16,-26,1],[48,-5,-41,3]]) {
   const sprinkle = document.createElement('i');
@@ -53,8 +93,9 @@ for (const [type,title] of categories) {
   let buttonTimer;
   const addButton = card.querySelector('.btn');
   const addLabel = addButton.innerHTML;
-  async function showFlavor(direction) {
+  async function showFlavor(direction, withSound = false) {
     lastIndex = select.selectedIndex;
+    if (withSound) playUiSound('flavor');
     const request = ++imageRequest;
     const {id, image, name, price} = catalog.get(select.value);
     card.querySelector('.price').textContent = price === null ? 'A consultar' : money(price);
@@ -106,7 +147,7 @@ for (const [type,title] of categories) {
       }
     }
   }
-  select.onchange = () => showFlavor(select.selectedIndex < lastIndex ? -1 : 1);
+  select.onchange = () => showFlavor(select.selectedIndex < lastIndex ? -1 : 1, true);
   showFlavor(1);
   for (const offset of [-1,1]) {
     const arrow=document.createElement('button');
@@ -115,11 +156,12 @@ for (const [type,title] of categories) {
     arrow.setAttribute('aria-label',title+(offset===1?' próximo sabor':' sabor anterior'));
     arrow.onclick=()=>{
       select.selectedIndex=(select.selectedIndex+offset+select.length)%select.length;
-      showFlavor(offset);
+      showFlavor(offset, true);
     };
     card.querySelector('.photo').append(arrow);
   }
   card.querySelector('.btn').onclick=()=>{
+    playUiSound('add');
     change(select.value,1);
     const notice = $('#notice');
     notice.textContent = catalog.get(select.value).name + ' na sacola × ' + cart.get(select.value);

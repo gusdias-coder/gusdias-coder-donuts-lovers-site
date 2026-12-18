@@ -11,8 +11,10 @@ const soundKey = 'donuts-lovers.sound.v1';
 let soundEnabled = true;
 try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch { /* Som temporário nesta sessão. */ }
 let audioContext;
+let lastSound = -Infinity;
 function playUiSound(kind) {
-  if (!soundEnabled) return;
+  if (!soundEnabled || performance.now() - lastSound < 140) return;
+  lastSound = performance.now();
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
@@ -26,7 +28,7 @@ function playUiSound(kind) {
       oscillator.type = 'sine';
       oscillator.frequency.setValueAtTime(frequency, now + delay);
       gain.gain.setValueAtTime(.0001, now + delay);
-      gain.gain.exponentialRampToValueAtTime(kind === 'add' ? .07 : .035, now + delay + .012);
+      gain.gain.exponentialRampToValueAtTime(kind === 'add' ? .045 : .018, now + delay + .012);
       gain.gain.exponentialRampToValueAtTime(.0001, now + delay + length);
       oscillator.connect(gain).connect(audioContext.destination);
       oscillator.start(now + delay);
@@ -87,6 +89,25 @@ for (const [type,title] of categories) {
   for (const product of produtos) {
     if (product.type === type) select.add(new Option(product.name, product.id));
   }
+  const quantityControl = document.createElement('div');
+  quantityControl.className = 'quantity-control';
+  quantityControl.innerHTML = '<label>Quantidade<input type="number" inputmode="numeric" min="1" step="1" value="1" required></label><div class="quantity-presets" aria-label="Quantidades rápidas"><button type="button">10</button><button type="button">25</button><button type="button">50</button><button type="button">100</button></div><p class="selection-total" aria-live="polite"></p>';
+  card.querySelector('select').after(quantityControl);
+  const quantityInput = quantityControl.querySelector('input');
+  quantityInput.setAttribute('aria-label','Quantidade de '+title);
+  function updateSelection() {
+    const qty = Number(quantityInput.value);
+    const price = catalog.get(select.value).price;
+    quantityInput.setCustomValidity(Number.isSafeInteger(qty) && qty > 0 ? '' : 'Informe uma quantidade inteira a partir de 1.');
+    quantityControl.querySelector('.selection-total').textContent = quantityInput.validity.valid
+      ? qty + (qty === 1 ? ' unidade' : ' unidades') + ' · ' + (price === null ? 'Valor a consultar' : money(qty * price))
+      : 'Informe uma quantidade inteira a partir de 1.';
+    quantityControl.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(Number(button.textContent) === qty)));
+  }
+  quantityInput.addEventListener('input',updateSelection);
+  quantityControl.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click',() => { quantityInput.value = button.textContent; updateSelection(); });
+  });
   let photo=card.querySelector('img');
   let imageRequest = 0;
   let lastIndex = select.selectedIndex;
@@ -95,6 +116,7 @@ for (const [type,title] of categories) {
   const addLabel = addButton.innerHTML;
   async function showFlavor(direction, withSound = false) {
     lastIndex = select.selectedIndex;
+    updateSelection();
     if (withSound) playUiSound('flavor');
     const request = ++imageRequest;
     const {id, image, name, price} = catalog.get(select.value);
@@ -161,10 +183,13 @@ for (const [type,title] of categories) {
     card.querySelector('.photo').append(arrow);
   }
   card.querySelector('.btn').onclick=()=>{
+    updateSelection();
+    if (!quantityInput.reportValidity()) return;
+    const added = Number(quantityInput.value);
     playUiSound('add');
-    change(select.value,1);
+    change(select.value,added);
     const notice = $('#notice');
-    notice.textContent = catalog.get(select.value).name + ' na sacola × ' + cart.get(select.value);
+    notice.textContent = added + ' × ' + catalog.get(select.value).name + ' adicionado ao pedido. Total deste sabor: ' + cart.get(select.value) + '.';
     notice.hidden = false;
     clearTimeout(confirmationTimer);
     confirmationTimer = setTimeout(() => notice.hidden = true, 1800);
@@ -210,6 +235,7 @@ for (const [type,title] of categories) {
 }
 function change(id,delta){
   const qty=(cart.get(id)||0)+delta;
+  if (!Number.isSafeInteger(qty)) return;
   if(qty>0) cart.set(id,qty);
   else cart.delete(id);
   try {
@@ -232,7 +258,15 @@ function render(){
     lines.push(qty+'x '+label);
     const row=document.createElement('div');
     row.className='row';
-    row.innerHTML='<div>'+label+'<br><small>'+(price?money(price*qty):'Valor a consultar')+'</small></div><div class="actions"><button>−</button>'+qty+'<button>+</button></div>';
+    row.innerHTML='<div>'+label+'<br><small>'+(price?money(price*qty):'Valor a consultar')+'</small></div><div class="actions"><button>−</button><input type="number" inputmode="numeric" min="1" step="1" required value="'+qty+'"><button>+</button></div>';
+    const input = row.querySelector('input');
+    input.setAttribute('aria-label','Quantidade de '+label);
+    input.onchange=()=>{
+      const next = Number(input.value);
+      if (!Number.isSafeInteger(next) || next < 1) { input.value = qty; return; }
+      change(id,next-qty);
+      $('#items [data-key="'+id+'"] input')?.focus();
+    };
     row.querySelectorAll('button').forEach((btn,index)=>{
       btn.setAttribute('aria-label',(index?'Adicionar um ':'Retirar um ')+label);
       btn.onclick=()=>{
@@ -249,6 +283,7 @@ function render(){
   syncCart();
   const summary = [];
   if (!quantity) summary.push('Sua sacola está vazia.');
+  if (quantity) summary.push(quantity + (quantity === 1 ? ' unidade no pedido.' : ' unidades no pedido.'));
   if (total) summary.push('Subtotal dos doces com preço definido • ' + money(total));
   if (pending) summary.push('Confirme os valores a consultar pelo WhatsApp.');
   $('#summary').textContent = summary.join(' ');

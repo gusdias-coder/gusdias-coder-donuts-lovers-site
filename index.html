@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#77d2fb">
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" as="font" href="assets/titan-one.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=11">
-<script defer src="assets/menu.js?v=6"></script><script defer src="app.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script defer src="assets/menu.js?v=6"></script><script defer src="app.js?v=9"></script>
 <script defer src="cinema/player.js?v=8"></script>
 </head>
 <body>
@@ -51,7 +51,7 @@
 <div class="strip" aria-hidden="true"><div></div></div>
 <section id="cardapio" class="wrap block">
 <h2>Cardápio</h2>
-<div class="grid" id="cards"></div>
+<p class="order-guidance">Para compartilhar, presentear ou reunir a turma. Escolha o sabor e a quantidade de cada doce e confira seu pedido antes de enviar.</p><div class="grid" id="cards"></div>
 <p class="info">Imagens ilustrativas. Confirme os valores e a disponibilidade pelo WhatsApp.</p>
 </section>
 <section id="como" class="block"><div class="wrap">
@@ -79,8 +79,8 @@
 <div id="notice" role="status" hidden></div>
 <button id="floating" class="btn" hidden aria-haspopup="dialog"><svg><use href="#bag"/></svg>Meu pedido <span></span></button>
 <dialog aria-labelledby="title"><div class="top"><h3 id="title">Meu pedido</h3><button id="close" aria-label="Fechar"><svg style="transform:rotate(45deg)"><use href="#plus"/></svg></button></div>
-<div id="items"></div><p id="summary" aria-live="polite"></p>
-<a class="btn" id="send" target="_blank" rel="noopener">Pedir pelo WhatsApp</a><button id="back">Escolher mais doces</button>
+<p>Revise os sabores e as quantidades. Você pode digitar a quantidade de cada item diretamente aqui.</p><div id="items"></div><p id="summary" aria-live="polite"></p>
+<p class="order-guidance">Seu pedido será enviado para atendimento pelo WhatsApp. Vamos confirmar disponibilidade, prazo de produção e entrega ou retirada antes de fechar a encomenda.</p><a class="btn" id="send" target="_blank" rel="noopener">Pedir pelo WhatsApp</a><button id="back">Escolher mais doces</button>
 </dialog>
 <dialog id="intro" aria-label="Abertura Donuts Lovers"><video playsinline muted preload="none"></video><button>Pular abertura <svg><use href="#down"/></svg></button></dialog>
 </body></html>

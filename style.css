@@ -223,3 +223,15 @@ footer.footer .footer-inner{display:block;padding:75px 0 24px}
 .sound-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sound-toggle[aria-pressed="false"]{background:#fff}
 @media(max-width:580px){.sound-toggle{font-size:0;padding:8px}.sound-toggle svg{width:21px;height:21px}}
+.quantity-control{margin:16px 0}
+.quantity-control label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.quantity-control input,.actions input{width:82px;min-height:44px;border:2px solid var(--ink);border-radius:12px;background:white;color:var(--ink);font:inherit;text-align:center}
+.quantity-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quantity-presets button{border:2px solid var(--ink);border-radius:20px;min-width:44px;min-height:40px;background:var(--paper);font:inherit;color:var(--ink);cursor:pointer}
+.quantity-presets button[aria-pressed="true"]{background:var(--yellow)}
+.selection-total{font-size:15px;margin:10px 0 0;font-weight:700}
+.order-guidance{max-width:650px;margin:20px auto 28px;line-height:1.6}
+dialog .order-guidance{font-size:14px;margin:20px 0}
+.actions{flex-shrink:0}.actions input{width:66px;font-size:16px}
+dialog .row>div:first-child{min-width:0}
+@media(max-width:430px){dialog .row{flex-wrap:wrap}.actions{margin-left:auto}}

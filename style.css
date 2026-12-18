@@ -78,7 +78,8 @@ h2{font-size:clamp(47px,6vw,90px);transform:rotate(-3deg);color:var(--pink);marg
 article{background:white;border:var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .photo{overflow:hidden;border-bottom:var(--line)}
 .photo img{width:100%;aspect-ratio:1.4;object-fit:cover;display:block}
-.photo .outgoing-photo{position:absolute;inset:0;pointer-events:none}
+.flavor-star{position:absolute;width:7%;aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 2px var(--ink))}
+.flavor-star::before{content:"";display:block;height:100%;background:var(--yellow);clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%)}
 .photo button{z-index:1}
 article .btn.added{background:#b7ef93}
 .cart-confetti{position:fixed;width:8px;height:5px;border-radius:3px;pointer-events:none;z-index:5}

@@ -47,13 +47,14 @@ for (const [type,title] of categories) {
   for (const product of produtos) {
     if (product.type === type) select.add(new Option(product.name, product.id));
   }
-  const photo=card.querySelector('img');
+  let photo=card.querySelector('img');
   let imageRequest = 0;
-  let outgoingPhoto;
+  let lastIndex = select.selectedIndex;
   let buttonTimer;
   const addButton = card.querySelector('.btn');
   const addLabel = addButton.innerHTML;
-  select.onchange=async ()=>{
+  async function showFlavor(direction) {
+    lastIndex = select.selectedIndex;
     const request = ++imageRequest;
     const {id, image, name, price} = catalog.get(select.value);
     card.querySelector('.price').textContent = price === null ? 'A consultar' : money(price);
@@ -61,36 +62,52 @@ for (const [type,title] of categories) {
     addButton.classList.remove('added');
     clearTimeout(buttonTimer);
     const loaded = new Image();
+    loaded.alt = type + ' • ' + name;
+    loaded.classList.toggle('pink',['pink','marge','oreo','brigadeiro'].includes(id));
     loaded.src = 'assets/' + image;
-    try {
-      await loaded.decode();
-    } catch {
-      if (request === imageRequest) {
-        outgoingPhoto?.remove();
-        photo.getAnimations().forEach(animation => animation.cancel());
-        photo.removeAttribute('src');
-        photo.alt = 'Foto indisponível • ' + name;
-      }
-      return;
+
+    const animate = motion.matches && photo.hasAttribute('src');
+    let exit;
+    if (animate) {
+      // Start from the current position even when a tap interrupts the entrance.
+      const style = getComputedStyle(photo);
+      const start = {opacity:style.opacity, transform:style.transform};
+      photo.getAnimations().forEach(animation => animation.cancel());
+      exit = photo.animate([start, {
+        opacity:0, transform:'translateX(' + (-12 * direction) + '%)'
+      }], {duration:130, easing:'ease-in', fill:'forwards'});
     }
+    const ready = loaded.decode().catch(() => {
+      loaded.removeAttribute('src');
+      loaded.alt = 'Foto indisponível • ' + name;
+    });
+    await Promise.all([ready, exit?.finished.catch(() => {})]);
     if (request !== imageRequest) return;
-    photo.getAnimations().forEach(animation => animation.cancel());
-    outgoingPhoto?.remove();
-    if (photo.hasAttribute('src') && motion.matches) {
-      outgoingPhoto = photo.cloneNode();
-      outgoingPhoto.alt = '';
-      outgoingPhoto.setAttribute('aria-hidden', 'true');
-      outgoingPhoto.classList.add('outgoing-photo');
-      photo.after(outgoingPhoto);
-      const old = outgoingPhoto;
-      old.animate([{opacity:1}, {opacity:0}], {duration:480, easing:'ease-in-out'})
-        .finished.then(() => old.remove()).catch(() => old.remove());
+    photo.replaceWith(loaded);
+    photo = loaded;
+    if (animate && motion.matches) {
+      photo.animate([
+        {opacity:0, transform:'translateX(' + (16 * direction) + '%)'},
+        {opacity:1, transform:'translateX(0)'}
+      ], {duration:310, easing:'cubic-bezier(.16,1,.3,1)'});
+      for (const side of [-1, 1]) {
+        const star = document.createElement('span');
+        star.className = 'flavor-star';
+        star.setAttribute('aria-hidden','true');
+        star.style.left = side < 0 ? '16%' : '78%';
+        star.style.top = side < 0 ? '22%' : '12%';
+        photo.after(star);
+        star.animate([
+          {opacity:0, transform:'translateY(12px) rotate(-30deg)'},
+          {opacity:1, offset:.3},
+          {opacity:0, transform:'translateY(-18px) rotate(40deg)'}
+        ], {duration:460, delay:side === direction ? 0 : 70, fill:'both'})
+          .finished.finally(() => star.remove());
+      }
     }
-    photo.src = 'assets/' + image;
-    photo.alt = type + ' • ' + name;
-    photo.classList.toggle('pink',['pink','marge','oreo','brigadeiro'].includes(id));
-  };
-  select.onchange();
+  }
+  select.onchange = () => showFlavor(select.selectedIndex < lastIndex ? -1 : 1);
+  showFlavor(1);
   for (const offset of [-1,1]) {
     const arrow=document.createElement('button');
     arrow.className=offset===1?'next':'prev';
@@ -98,7 +115,7 @@ for (const [type,title] of categories) {
     arrow.setAttribute('aria-label',title+(offset===1?' próximo sabor':' sabor anterior'));
     arrow.onclick=()=>{
       select.selectedIndex=(select.selectedIndex+offset+select.length)%select.length;
-      select.onchange();
+      showFlavor(offset);
     };
     card.querySelector('.photo').append(arrow);
   }

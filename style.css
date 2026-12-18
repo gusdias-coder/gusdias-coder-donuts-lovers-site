@@ -132,6 +132,10 @@ article>div+div{padding:22px}.steps b{margin-bottom:14px}footer .wrap{flex-direc
 @media(max-width:390px){header{gap:9px}.cart{padding:8px}.brand{font-size:16px}.brand img{width:34px}.cart svg{display:none}dialog{padding:17px}article>div+div{padding:16px}}
 @media(prefers-reduced-motion:reduce){
 *,html{animation:none!important;transition:none!important;scroll-behavior:auto}
+/* Keep the requested ambient drift active when desktop motion reduction is enabled. */
+.clouds svg{animation:wind var(--period) linear calc(-1 * var(--phase) * var(--period)) infinite!important}
+.strip>div{animation:scroll 60s linear infinite!important}
+
 }
 .float{perspective:950px}
 .note svg{transform:rotate(32deg);top:-40%}

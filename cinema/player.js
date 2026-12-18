@@ -67,21 +67,18 @@
   if(shouldPlay()) start();
 
   const hero=document.querySelector('.visual');
-  const stage=hero.querySelector('canvas');
   const photo=hero.querySelector('img');
-  const spin=document.querySelector('#spin');
   const names=['Homer Simpsons','Marge Simpsons','Oreo','Brigadeiro'];
   const images=['pink','marge','oreo','brigadeiro'];
-  let index=0, model, active=false, dragging=false, last, turn=0, visible=true;
-  let timer, previous=0;
+  let index=0;
   const choose=next=>{
+    if (next !== index) playUiSound('flavor');
     index=next;
     photo.src='assets/'+images[index]+'.webp';
     photo.alt='Mini donut '+names[index];
     hero.querySelector('.note span').textContent=names[index];
     document.querySelectorAll('.swatch').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
-    if(model){model.flavor(index);turn=0;paint()}
-    if(!reduced.matches && !active)photo.animate([{opacity:.2,transform:'translateY(-12%) rotate(-18deg)'},{opacity:1,transform:'rotate(5deg)'}],{duration:480,easing:'ease-out'});
+    if(!reduced.matches)photo.animate([{opacity:.2,transform:'translateY(-12%) rotate(-18deg)'},{opacity:1,transform:'rotate(5deg)'}],{duration:480,easing:'ease-out'});
   };
   const controls=document.querySelector('#flavors');
   images.forEach((src,i)=>{
@@ -90,74 +87,6 @@
     button.innerHTML='<img src="assets/'+src+'.webp" alt="'+names[i]+'">';
     button.setAttribute('aria-pressed',i===0);
     button.onclick=()=>choose(i);
-    controls.insertBefore(button,spin);
+    controls.append(button);
   });
-  function paint(){
-    model.pastry.rotation.set(-.74+.14*Math.sin(turn),turn,.32);
-    model.draw();
-  }
-  // Time-based rotation remains steady on high-refresh displays.
-  function tick(now){
-    const elapsed=now-previous;
-    if(elapsed>=15){
-      turn+=Math.min(elapsed,50)*.00052;
-      previous=now;
-      paint();
-    }
-    timer=requestAnimationFrame(tick);
-  }
-  function animate(){
-    cancelAnimationFrame(timer);
-    if(!visible||!active||dragging||reduced.matches||intro.open||document.hidden)return;
-    previous=performance.now();
-    timer=requestAnimationFrame(tick);
-  }
-  reduced.addEventListener('change',animate);
-  document.addEventListener('visibilitychange',animate);
-  intro.addEventListener('close',()=>{
-    // Resume the hero's ambient cloud drift as soon as the opening film closes.
-    document.querySelector('.clouds')?.classList.add('clouds-active');
-    animate();
-  });
-  film.addEventListener('play',animate);
-  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;animate()}).observe(hero);
-  const load=src=>new Promise((resolve,reject)=>{
-    const tag=document.createElement('script');
-    tag.src=src;tag.onload=resolve;tag.onerror=reject;document.head.append(tag);
-  });
-  spin.onclick=async()=>{
-    if(!model){
-      spin.disabled=true;
-      try{
-        await load('assets/three.min.js');
-        await load('cinema/model.js?v=3');
-        const size=Math.min(1080,Math.ceil(hero.clientWidth*Math.min(devicePixelRatio*1.25,2)));
-        model=bakery(stage,size,Math.round(size*5/6));
-        model.camera.position.z=5.96;
-        model.flavor(index);
-      }catch{
-        spin.textContent='Ver abertura';
-        spin.onclick=start;
-        start();return;
-      }finally{spin.disabled=false}
-    }
-    active=!active;
-    hero.classList.toggle('live',active);
-    spin.textContent=active?'Ver foto':'Girar em 3D';
-    stage.hidden=!active;
-    paint();animate();
-  };
-  stage.onpointerdown=e=>{
-    stage.setPointerCapture(e.pointerId);
-    dragging=true;last=e.clientX;animate();
-  };
-  stage.onpointermove=e=>{
-    if(!dragging)return;
-    turn+=(e.clientX-last)*.018;last=e.clientX;paint()
-  };
-  stage.onlostpointercapture=()=>{dragging=false;animate()};
-  stage.onkeydown=e=>{
-    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();turn+=e.key==='ArrowRight'?.3:-.3;paint()
-  };
 })();

@@ -150,16 +150,12 @@ article button{scroll-margin-bottom:86px}
 #replay{font-size:16px}
 #replay:hover{text-decoration:underline}
 #flavors{position:absolute;top:109%;left:50%;transform:translateX(-50%);width:max-content}
-.swatch,#spin,.photo button{background:var(--paper);border:2px solid var(--ink);border-radius:40px;box-shadow:2px 3px var(--ink)}
+.swatch,.photo button{background:var(--paper);border:2px solid var(--ink);border-radius:40px;box-shadow:2px 3px var(--ink)}
 .swatch{width:48px;height:48px;padding:4px;transition:transform .25s}
 .swatch img{width:100%;height:100%;object-fit:contain;display:block}
 .swatch[aria-pressed=true]{background:var(--yellow);transform:translateY(-5px)}
-#spin{padding:9px 16px;font-size:16px;margin-left:6px}
-#spin:hover,.photo button:hover{background:var(--yellow)}
+.photo button:hover{background:var(--yellow)}
 .hero{padding-bottom:clamp(175px,13vw,205px)}
-.visual canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;z-index:2}
-.visual.live .float{visibility:hidden}
-.visual canvas:active{cursor:grabbing}
 .photo{position:relative;background:#ffd3cf;aspect-ratio:1.16}
 .photo img{height:100%;aspect-ratio:auto}
 .photo .pink{padding:9%}
@@ -174,7 +170,6 @@ article button{scroll-margin-bottom:86px}
 .heroActions{justify-content:center}.explore{margin:0}
 .hero{padding-bottom:150px}
 #flavors{top:121%;gap:7px}.swatch{width:42px;height:42px}
-#spin{font-size:14px;padding:9px 12px;margin-left:2px}
 }
 @media(max-width:370px){
 #flavors{top:127%;gap:5px}.swatch{width:38px;height:38px}

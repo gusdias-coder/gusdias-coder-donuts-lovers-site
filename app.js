@@ -10,11 +10,20 @@ const storageKey = 'donuts-lovers.cart.v1';
 const soundKey = 'donuts-lovers.sound.v1';
 let soundEnabled = true;
 try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch { /* Som temporário nesta sessão. */ }
+const flavorSound = new Audio('assets/audio/swish-94707.mp3');
+flavorSound.preload = 'auto';
+flavorSound.volume = .22;
 let audioContext;
 let lastSound = -Infinity;
 function playUiSound(kind) {
   if (!soundEnabled || performance.now() - lastSound < 140) return;
   lastSound = performance.now();
+  if (kind === 'flavor') {
+    flavorSound.pause();
+    flavorSound.currentTime = 0;
+    flavorSound.play().catch(() => {});
+    return;
+  }
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
@@ -57,6 +66,7 @@ function updateSoundToggle() {
 updateSoundToggle();
 soundToggle.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
+  if (!soundEnabled) { flavorSound.pause(); flavorSound.currentTime = 0; }
   try { localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off'); } catch { /* Preferência apenas nesta sessão. */ }
   updateSoundToggle();
 });
